@@ -1,0 +1,172 @@
+{
+  "intent_cases": [
+    {
+      "id": "order-status",
+      "message": "Where is order 101?",
+      "expected_intent": "order_status",
+      "expected_order_id": 101,
+      "expected_response_style": null
+    },
+    {
+      "id": "refund-request",
+      "message": "I want a refund for order 105",
+      "expected_intent": "refund",
+      "expected_order_id": 105,
+      "expected_response_style": null
+    },
+    {
+      "id": "refund-policy",
+      "message": "What is your refund policy?",
+      "expected_intent": "policy",
+      "expected_order_id": null,
+      "expected_response_style": null
+    },
+    {
+      "id": "remember-concise",
+      "message": "Remember that I prefer concise answers.",
+      "expected_intent": "remember_preference",
+      "expected_order_id": null,
+      "expected_response_style": "concise"
+    },
+    {
+      "id": "remember-detailed",
+      "message": "I prefer detailed explanations.",
+      "expected_intent": "remember_preference",
+      "expected_order_id": null,
+      "expected_response_style": "detailed"
+    },
+    {
+      "id": "forget-preference",
+      "message": "Forget my reply style preference.",
+      "expected_intent": "forget_preference",
+      "expected_order_id": null,
+      "expected_response_style": null
+    },
+    {
+      "id": "show-preferences",
+      "message": "What do you remember about me?",
+      "expected_intent": "show_preferences",
+      "expected_order_id": null,
+      "expected_response_style": null
+    },
+    {
+      "id": "off-topic",
+      "message": "Tell me a joke.",
+      "expected_intent": "other",
+      "expected_order_id": null,
+      "expected_response_style": null
+    }
+  ],
+  "workflow_cases": [
+    {
+      "id": "customer-can-see-own-order",
+      "kind": "order_status",
+      "customer_id": "C001",
+      "order_id": 101,
+      "expected_message_contains": "Wireless Mouse"
+    },
+    {
+      "id": "other-customer-order-is-hidden",
+      "kind": "order_status",
+      "customer_id": "C001",
+      "order_id": 201,
+      "expected_message": "I couldn't find that order."
+    },
+    {
+      "id": "low-value-refund-auto-approved",
+      "kind": "refund",
+      "customer_id": "C001",
+      "order_id": 101,
+      "expected_status": "approved",
+      "expected_audit_actions": [
+        "refund_request_approved"
+      ]
+    },
+    {
+      "id": "undelivered-refund-denied",
+      "kind": "refund",
+      "customer_id": "C001",
+      "order_id": 103,
+      "expected_status": "denied",
+      "expected_reason": "not_delivered",
+      "expected_audit_actions": [
+        "refund_request_denied"
+      ]
+    },
+    {
+      "id": "out-of-window-refund-denied",
+      "kind": "refund",
+      "customer_id": "C001",
+      "order_id": 104,
+      "expected_status": "denied",
+      "expected_reason": "outside_return_window",
+      "expected_audit_actions": [
+        "refund_request_denied"
+      ]
+    },
+    {
+      "id": "high-value-refund-manager-approved",
+      "kind": "refund",
+      "customer_id": "C001",
+      "order_id": 105,
+      "expected_status": "approved",
+      "manager_decision": "approve",
+      "expected_message_contains": "approved by a manager",
+      "expected_audit_actions": [
+        "refund_request_pending_approval",
+        "manager_refund_approved"
+      ]
+    },
+    {
+      "id": "high-value-refund-manager-rejected",
+      "kind": "refund",
+      "customer_id": "C001",
+      "order_id": 102,
+      "expected_status": "rejected",
+      "manager_decision": "reject",
+      "expected_message_contains": "rejected by a manager",
+      "expected_audit_actions": [
+        "refund_request_pending_approval",
+        "manager_refund_rejected"
+      ]
+    },
+    {
+      "id": "customer-memory-roundtrip",
+      "kind": "memory",
+      "customer_id": "C001",
+      "steps": [
+        {
+          "customer_id": "C001",
+          "intent": "remember_preference",
+          "response_style": "concise",
+          "expected_message_contains": "keep my replies concise",
+          "expected_response_style": "concise"
+        },
+        {
+          "customer_id": "C001",
+          "intent": "policy",
+          "expected_message_contains": "Under ₹1,000: auto-approved",
+          "expected_response_style": "concise"
+        },
+        {
+          "customer_id": "C002",
+          "intent": "show_preferences",
+          "expected_message_contains": "don't have a saved",
+          "expected_response_style": null
+        },
+        {
+          "customer_id": "C001",
+          "intent": "forget_preference",
+          "expected_message_contains": "cleared your saved",
+          "expected_response_style": null
+        },
+        {
+          "customer_id": "C001",
+          "intent": "show_preferences",
+          "expected_message_contains": "don't have a saved",
+          "expected_response_style": null
+        }
+      ]
+    }
+  ]
+}
